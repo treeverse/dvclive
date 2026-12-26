@@ -4,6 +4,7 @@ from typing import Optional, Union
 from dvclive.serialize import dump_json
 
 from .base import Data
+from .utils import NumpyEncoder
 
 
 class CustomPlot(Data):
@@ -51,4 +52,4 @@ class CustomPlot(Data):
         return self._plot_config
 
     def dump(self, val, **kwargs) -> None:  # noqa: ARG002
-        dump_json(val, self.output_path)
+        dump_json(val, self.output_path, cls=NumpyEncoder)

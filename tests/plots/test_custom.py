@@ -1,4 +1,8 @@
 import json
+from pathlib import Path
+
+import numpy as np
+import pytest
 
 from dvclive import Live
 from dvclive.plots.custom import CustomPlot
@@ -83,3 +87,14 @@ def test_log_custom_plot_with_template_as_empty_string(tmp_dir):
         "x_label": "x_label",
         "y_label": "y_label",
     }
+
+
+@pytest.mark.parametrize("dtype", [np.float32, np.int64])
+def test_log_custom_plot_numpy_values(tmp_dir, dtype):
+    live = Live()
+    datapoints = [{"x": dtype(1), "y": dtype(2)}]
+
+    live.log_plot("numpy", datapoints, x="x", y="y", template="linear")
+
+    out = Path(live.plots_dir) / CustomPlot.subfolder / "numpy.json"
+    assert json.loads(out.read_text()) == [{"x": 1, "y": 2}]

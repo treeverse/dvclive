@@ -1,6 +1,8 @@
 # ruff: noqa: N806
 import json
+from pathlib import Path
 
+import numpy as np
 import pytest
 from sklearn import calibration, metrics
 
@@ -209,3 +211,29 @@ def test_custom_labels(tmp_dir, y_true_y_pred_y_score):
 
     assert live._plots["val/prc"].plot_config["x_label"] == "x_test"
     assert live._plots["val/prc"].plot_config["y_label"] == "y_test"
+
+
+@pytest.mark.parametrize(
+    ("plot_name", "key"),
+    [
+        ("roc", "roc"),
+        ("precision_recall", "precision_recall"),
+        ("det", "det"),
+        ("calibration", "calibration"),
+    ],
+)
+def test_log_sklearn_plot_float32_scores(tmp_dir, plot_name, key):
+    live = Live()
+    y_true = np.array([0, 0, 1, 1])
+    y_score = np.array([0.1, 0.4, 0.35, 0.8], dtype=np.float32)
+
+    live.log_sklearn_plot(plot_name, y_true, y_score)
+
+    out = Path(live.plots_dir) / SKLearnPlot.subfolder
+    rows = json.loads((out / f"{plot_name}.json").read_text())[key]
+    assert len(rows) > 0
+    if plot_name == "calibration":
+        assert all(isinstance(row["prob_true"], float) for row in rows)
+        assert all(isinstance(row["prob_pred"], float) for row in rows)
+    else:
+        assert all(isinstance(row["threshold"], float) for row in rows)
