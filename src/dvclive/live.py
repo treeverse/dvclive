@@ -184,7 +184,8 @@ class Live:
         self._read_params()
         self.summary = self.read_latest()
         self._step = self.read_step()
-        if self._step != 0:
+        # step 0 with logged metrics means a prior step exists; resume after it
+        if self._step != 0 or ("step" in self.summary and len(self.summary) > 1):
             logger.info(f"Resuming from step {self._step}")
             self._step += 1
         logger.debug(f"{self._step=}")

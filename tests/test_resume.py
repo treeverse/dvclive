@@ -36,6 +36,26 @@ def test_resume(tmp_dir, resume, steps, metrics):
         assert "summary" not in dvclive.read_latest()
 
 
+def test_resume_after_single_step(tmp_dir):
+    with Live("logs") as live:
+        live.log_metric("metric", 0.9)
+        live.next_step()
+
+    live = Live("logs", resume=True)
+    live.log_metric("metric", 0.8)
+    live.end()
+
+    assert read_history(live, "metric") == ([0, 1], [0.9, 0.8])
+
+
+def test_resume_after_run_without_metrics(tmp_dir):
+    with Live("logs", resume=True):
+        pass
+
+    with Live("logs", resume=True) as live:
+        assert live.step == 0
+
+
 def test_resume_on_first_init(tmp_dir):
     dvclive = Live(resume=True)
 
