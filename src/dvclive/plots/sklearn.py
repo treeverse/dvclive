@@ -1,6 +1,7 @@
 from dvclive.serialize import dump_json
 
 from .custom import CustomPlot
+from .utils import NumpyEncoder
 
 
 class SKLearnPlot(CustomPlot):
@@ -35,7 +36,7 @@ class Roc(SKLearnPlot):
                 for fp, tp, t in zip(fpr, tpr, roc_thresholds)
             ]
         }
-        dump_json(roc, self.output_path)
+        dump_json(roc, self.output_path, cls=NumpyEncoder)
 
 
 class PrecisionRecall(SKLearnPlot):
@@ -61,7 +62,7 @@ class PrecisionRecall(SKLearnPlot):
                 for p, r, t in zip(precision, recall, prc_thresholds)
             ]
         }
-        dump_json(prc, self.output_path)
+        dump_json(prc, self.output_path, cls=NumpyEncoder)
 
 
 class Det(SKLearnPlot):
@@ -89,7 +90,7 @@ class Det(SKLearnPlot):
                 for fp, fn, t in zip(fpr, fnr, roc_thresholds)
             ]
         }
-        dump_json(det, self.output_path)
+        dump_json(det, self.output_path, cls=NumpyEncoder)
 
 
 class ConfusionMatrix(SKLearnPlot):
@@ -139,4 +140,4 @@ class Calibration(SKLearnPlot):
                 for pt, pp in zip(prob_true, prob_pred)
             ]
         }
-        dump_json(_calibration, self.output_path)
+        dump_json(_calibration, self.output_path, cls=NumpyEncoder)
